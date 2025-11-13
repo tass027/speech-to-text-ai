@@ -1,0 +1,23 @@
+# Ignore outputs
+*.txt
+output/
+transcription_*
+summary_*
+translation_*
+
+# Ignore system files
+__pycache__/
+*.pyc
+
+# Audio files (optional)
+*.wav
+*.mp3
+*.m4a
+
+# Windows junk
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
