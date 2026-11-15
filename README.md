@@ -1,89 +1,88 @@
-# 🎤 AI Speech-to-Text Converter
-
 <div align="center">
 
-[![Python Version](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OpenAI Whisper](https://img.shields.io/badge/Powered%20by-OpenAI%20Whisper-412991.svg)](https://github.com/openai/whisper)
+<img src="assets/banner.svg" alt="Speech-to-Text AI" width="100%">
 
-**Transcribe audio to text with state-of-the-art AI accuracy**
+<br>
 
-Transform lectures, meetings, podcasts, and interviews into searchable, editable text using OpenAI's Whisper model.
+![Python](https://img.shields.io/badge/Python-3.8%2B-7c3aed?style=flat-square&logo=python&logoColor=white)
+![Whisper](https://img.shields.io/badge/OpenAI-Whisper-a855f7?style=flat-square)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-Audio-d946ef?style=flat-square&logo=ffmpeg&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-ec4899?style=flat-square)
 
-[Features](#-features) • [Quick Start](#-quick-start) • [Usage](#️-usage) • [Documentation](#-documentation) • [Contributing](#-contributing)
+**Transcribe lectures, meetings, podcasts and interviews into searchable, editable text with OpenAI Whisper.**
+
+[Overview](#overview) · [Features](#features) · [Quick start](#quick-start) · [Usage](#usage) · [How it works](#how-it-works) · [Models](#whisper-models) · [Roadmap](#roadmap) · [Author](#author)
 
 </div>
 
 ---
 
-## ✨ Features
+## Overview
 
-- **🎯 High-Accuracy Transcription** - Powered by OpenAI Whisper for industry-leading speech recognition
-- **🌍 Multi-Language Support** - Transcribe and translate audio in 99+ languages
-- **📁 Flexible Format Support** - Works with MP3, WAV, M4A, FLAC, OGG, and more
-- **⚡ Hardware Acceleration** - Automatic GPU detection with CPU fallback
-- **📝 Smart Output** - Auto-generated text files with timestamps and metadata
-- **🔧 Extensible Architecture** - Modular codebase for easy customization
-- **🔗 Integration Ready** - API-friendly design for app integration (StudyWithBee compatible)
-- **🎚️ Noise Handling** - Robust performance even in challenging audio conditions
+Speech-to-Text AI is a Python tool that converts audio files into text using the Whisper speech recognition model. It runs from the command line or from Python code, and saves each transcription as a text file.
 
-## 🚀 Quick Start
+**Problem.** Lectures, meetings and interviews are long recordings that are hard to search, review or quote.
 
-### Prerequisites
+**Solution.** An automatic transcription pipeline that turns any audio file into text you can search, edit and reuse, in the original language or translated to English.
+
+<div align="center">
+
+<img src="assets/metrics.svg" alt="Project at a glance" width="100%">
+
+</div>
+
+## Features
+
+<div align="center">
+
+<img src="assets/features.svg" alt="Main features" width="100%">
+
+</div>
+
+## Quick start
+
+**Prerequisites**
 
 - Python 3.8 or higher
 - FFmpeg (audio processing)
-- 4GB RAM minimum (8GB recommended for large files)
+- 4 GB of RAM minimum (8 GB recommended for large files)
 
-### Installation
-
-1. **Clone the repository**
 ```bash
+# 1. Clone the repository
 git clone https://github.com/tass027/speech-to-text-ai.git
 cd speech-to-text-ai
-```
 
-2. **Install FFmpeg**
-```bash
-# Windows
-winget install ffmpeg
+# 2. Install FFmpeg
+winget install ffmpeg                        # Windows
+brew install ffmpeg                          # macOS
+sudo apt update && sudo apt install ffmpeg   # Linux (Ubuntu/Debian)
 
-# macOS
-brew install ffmpeg
-
-# Linux (Ubuntu/Debian)
-sudo apt update && sudo apt install ffmpeg
-```
-
-3. **Install Python dependencies**
-```bash
+# 3. Install the Python dependencies
 pip install -r requirements.txt
-```
 
-4. **Verify installation**
-```bash
+# 4. Check the installation
 python test_whisper.py --help
 ```
 
-## 🖥️ Usage
+## Usage
 
-### Basic Transcription
+### Basic transcription
 
 ```bash
-# Use default test audio
+# Use the default test audio
 python test_whisper.py
 
-# Transcribe specific file
+# Transcribe a specific file
 python test_whisper.py --file lecture.mp3
 
-# Specify output directory
+# Choose the output directory
 python test_whisper.py --file meeting.wav --output transcripts/
 ```
 
-### Advanced Options
+### Advanced options
 
 ```bash
-# Use specific Whisper model (tiny, base, small, medium, large)
+# Use a specific Whisper model (tiny, base, small, medium, large)
 python test_whisper.py --file audio.mp3 --model medium
 
 # Translate to English
@@ -111,109 +110,93 @@ result = transcribe_audio(
 )
 ```
 
-## 📁 Project Structure
+## How it works
+
+<div align="center">
+
+<img src="assets/pipeline.svg" alt="Processing pipeline" width="100%">
+
+</div>
+
+1. **Audio loading:** FFmpeg decodes the audio into a compatible format.
+2. **Model inference:** the Whisper model processes the audio in chunks.
+3. **Speech recognition:** deep learning converts the speech into text.
+4. **Post-processing:** formatting, punctuation and cleanup.
+5. **Output:** the result is saved as a `.txt` file with metadata.
+
+## Whisper models
+
+<div align="center">
+
+<img src="assets/models.svg" alt="Whisper model comparison" width="100%">
+
+</div>
+
+Bigger models are more accurate but slower. The speeds are approximate relative figures published for Whisper, and the real speed depends on your hardware.
+
+## Project structure
 
 ```
 speech-to-text-ai/
-├── 📄 test_whisper.py          # Main CLI script
-├── 📄 requirements.txt         # Dependencies
-├── 📄 README.md                # This file
-├── 📄 LICENSE                  # MIT License
-├── 🔧 .gitignore              # Git ignore rules
-├── 🎵 test.mp3                # Sample audio file
-├── 📂 src/
+├── test_whisper.py            # Main CLI script
+├── requirements.txt           # Dependencies
+├── test.mp3                   # Sample audio file
+├── src/
 │   ├── __init__.py
 │   ├── utils.py               # Core transcription functions
 │   ├── preprocessing.py       # Audio preprocessing
-│   └── postprocessing.py      # Text formatting & cleanup
-├── 📂 output/                 # Generated transcriptions
-├── 📂 examples/
+│   └── postprocessing.py      # Text formatting and cleanup
+├── output/                    # Generated transcriptions
+├── examples/
 │   ├── sample_output.txt      # Example transcription
 │   ├── summary_sample.txt     # AI-generated summary
 │   └── translation_sample.txt # Translation example
-└── 📂 tests/
-    └── test_transcription.py  # Unit tests
+├── tests/
+│   └── test_transcription.py  # Unit tests
+├── assets/                    # README graphics
+├── LICENSE                    # MIT License
+└── README.md
 ```
 
-## 🧠 How It Works
+## Roadmap
 
-```mermaid
-graph LR
-    A[Audio Input] --> B[FFmpeg Processing]
-    B --> C[Whisper Model]
-    C --> D[Transcription]
-    D --> E[Post-Processing]
-    E --> F[Text Output]
-```
+**Coming soon**
 
-1. **Audio Loading** - FFmpeg decodes audio into compatible format
-2. **Model Inference** - Whisper AI processes audio chunks
-3. **Speech Recognition** - Deep learning converts speech to text
-4. **Post-Processing** - Formatting, punctuation, and cleanup
-5. **Output Generation** - Saves as .txt with metadata
+- [ ] Real-time microphone transcription
+- [ ] Speaker diarization (who said what)
+- [ ] AI-powered summarization
+- [ ] Integration with the [Study with Bee](https://github.com/tass027/study-with-bee) app
+- [ ] Export to PDF, Word and SRT
+- [ ] Web interface (Flask or FastAPI)
+- [ ] Keyword extraction and tagging
 
-## 📊 Model Comparison
+**Future considerations**
 
-| Model  | Size  | Speed | Accuracy | Best For |
-|--------|-------|-------|----------|----------|
-| tiny   | 39M   | ⚡⚡⚡⚡ | ⭐⭐⭐   | Quick tests |
-| base   | 74M   | ⚡⚡⚡⚡ | ⭐⭐⭐⭐  | Real-time |
-| small  | 244M  | ⚡⚡⚡   | ⭐⭐⭐⭐  | Balanced |
-| medium | 769M  | ⚡⚡     | ⭐⭐⭐⭐⭐ | Production |
-| large  | 1550M | ⚡      | ⭐⭐⭐⭐⭐ | Maximum accuracy |
-
-## 🔮 Roadmap
-
-### Coming Soon
-- [ ] 🎙️ Real-time microphone transcription
-- [ ] 📊 Speaker diarization (who said what)
-- [ ] 🤖 AI-powered summarization
-- [ ] 📱 StudyWithBee app integration
-- [ ] 📄 Export to PDF, Word, SRT
-- [ ] 🌐 Web interface (Flask/FastAPI)
-- [ ] 🔍 Keyword extraction and tagging
-
-### Future Considerations
 - [ ] Batch processing for multiple files
 - [ ] Cloud API deployment
 - [ ] Custom model fine-tuning
 - [ ] Video subtitle generation
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome! Here's how you can help:
+Contributions are welcome.
 
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-4. **Push** to the branch (`git push origin feature/amazing-feature`)
-5. **Open** a Pull Request
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m "Add your feature"`
+4. Push the branch: `git push origin feature/your-feature`
+5. Open a Pull Request.
 
-Please read our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
+## License
 
-## 📝 License
+Distributed under the MIT License. See the [LICENSE](LICENSE) file.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Author
 
-## 🙏 Acknowledgments
+**Tasnim Elmehrabi** · [GitHub](https://github.com/tass027) · [LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL) · [Issues](https://github.com/tass027/speech-to-text-ai/issues)
+
+## Acknowledgments
 
 - [OpenAI Whisper](https://github.com/openai/whisper) for the speech recognition model
 - [FFmpeg](https://ffmpeg.org/) for audio processing
-- [PyTorch](https://pytorch.org/) for deep learning framework
-- StudyWithBee team for inspiration and collaboration
-
-## 📧 Contact & Support
-
-- **Issues**: [GitHub Issues](https://github.com/tass027/speech-to-text-ai/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/tass027/speech-to-text-ai/discussions)
-- **Email**: tasnimmehrabi992@gmail.com
-
----
-
-<div align="center">
-
-**⭐ If you find this project useful, please consider giving it a star!**
-
-Made with ❤️ by [Tasnim Elmehrabi](https://github.com/tass027)
-
-</div>
+- [PyTorch](https://pytorch.org/) for the deep learning framework
