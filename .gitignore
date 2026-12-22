@@ -1,5 +1,6 @@
 # Ignore outputs
 *.txt
+!requirements.txt
 output/
 transcription_*
 summary_*

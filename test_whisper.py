@@ -1,20 +1,20 @@
-import whisper
-import sounddevice as sd
-import numpy as np
-import scipy.io.wavfile as wav
-import tempfile
+import argparse
 import os
-from collections import Counter
-import re
-import ollama
+import shutil
+import sys
+import tempfile
 from datetime import datetime
 
-# Emplacement de ffmpeg si nécessaire
-os.environ["FFMPEG_BINARY"] = r"C:\Users\TASNIM\Desktop\ffmpeg-8.0-essentials_build\bin\ffmpeg.exe"
-os.environ["FFPROBE_BINARY"] = r"C:\Users\TASNIM\Desktop\ffmpeg-8.0-essentials_build\bin\ffprobe.exe"
+# The heavy libraries (whisper, ollama, sounddevice) are imported where they are
+# used, so --help is instant and a file can be transcribed without a microphone
+# or Ollama.
+
+MODELS = ["tiny", "base", "small", "medium", "large"]
 
 class WhisperSTT:
     def __init__(self, model_size="base"):
+        import whisper
+
         print(f"Loading Whisper {model_size} model...")
         self.model = whisper.load_model(model_size)
         print("Model loaded successfully!\n")
@@ -47,6 +47,10 @@ class WhisperSTT:
 
     def record_and_transcribe(self, duration=5, sample_rate=16000):
         try:
+            import numpy as np
+            import scipy.io.wavfile as wav
+            import sounddevice as sd
+
             print(f"\nRecording audio for {duration} seconds...")
             audio = sd.rec(int(duration * sample_rate), samplerate=sample_rate, channels=1, dtype=np.int16)
             sd.wait()
@@ -130,6 +134,8 @@ class WhisperSTT:
     def ai_summarize(self, text):
         """AI-powered summarization using Ollama"""
         try:
+            import ollama
+
             print("\n🤖 Generating AI summary...")
             
             prompt = f"""Please provide a concise summary of the following transcription:
@@ -161,6 +167,8 @@ Summary:"""
     def ai_meeting_notes(self, text):
         """Generate structured meeting notes with action items"""
         try:
+            import ollama
+
             print("\n🤖 Generating meeting notes...")
             
             prompt = f"""Analyze this meeting transcription and create structured notes with:
@@ -200,6 +208,8 @@ Please format the notes clearly with headers and bullet points."""
     def ai_translate(self, text):
         """Translate transcription to another language"""
         try:
+            import ollama
+
             print("\nAvailable languages: French (fr), Spanish (es), Arabic (ar), German (de), Italian (it), etc.")
             target_lang = input("Enter target language (e.g., 'French', 'Arabic'): ").strip()
             
@@ -236,6 +246,8 @@ Please format the notes clearly with headers and bullet points."""
     def ai_qa(self, text):
         """Ask questions about the transcription"""
         try:
+            import ollama
+
             print("\n💬 Ask questions about the transcription (type 'back' to return)")
             
             while True:
@@ -273,6 +285,8 @@ Answer:"""
     def ai_key_points(self, text):
         """Extract key points from transcription"""
         try:
+            import ollama
+
             print("\n🤖 Extracting key points...")
             
             prompt = f"""Extract the most important key points from this transcription as a bullet list:
@@ -300,12 +314,63 @@ Key Points:"""
             print(f"Error: {e}")
             print("Make sure Ollama is running and llama3.2 model is installed.")
 
+def format_segments(segments):
+    """One line per segment: [start - end]: text"""
+    return "\n".join(
+        f"[{seg['start']:.2f}s - {seg['end']:.2f}s]: {seg['text'].strip()}" for seg in segments
+    )
+
+def transcribe_to_file(audio_path, output_dir=".", model_size="base", translate=False,
+                       timestamps=False, language=None):
+    """Transcribe one file without the menu and return the path of the saved text."""
+    stt = WhisperSTT(model_size=model_size)
+    print(f"Transcribing {audio_path}...")
+    result = stt.model.transcribe(
+        audio_path, task="translate" if translate else "transcribe", language=language
+    )
+    text = format_segments(result["segments"]) if timestamps else result["text"].strip()
+
+    os.makedirs(output_dir, exist_ok=True)
+    name = os.path.splitext(os.path.basename(audio_path))[0]
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_path = os.path.join(output_dir, f"transcription_{name}_{timestamp}.txt")
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(text + "\n")
+
+    print("\n" + text)
+    print(f"\nSaved to {output_path}")
+    return output_path
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Transcribe audio with Whisper. Without --file, the interactive menu opens."
+    )
+    parser.add_argument("--file", help="audio file to transcribe")
+    parser.add_argument("--output", default=".", help="folder for the text file (default: current folder)")
+    parser.add_argument("--model", default="base", choices=MODELS, help="Whisper model (default: base)")
+    parser.add_argument("--language", help="language of the audio, e.g. en, fr, ar (default: detected)")
+    parser.add_argument("--translate", action="store_true", help="translate to English")
+    parser.add_argument("--timestamps", action="store_true", help="write the time of each segment")
+    return parser.parse_args(argv)
+
 def main():
+    args = parse_args()
+
+    if shutil.which("ffmpeg") is None:
+        sys.exit("FFmpeg was not found. Install it and make sure 'ffmpeg' is in your PATH (see README).")
+
+    if args.file:
+        if not os.path.isfile(args.file):
+            sys.exit(f"File not found: {args.file}")
+        transcribe_to_file(args.file, args.output, args.model, args.translate,
+                           args.timestamps, args.language)
+        return
+
     print("=" * 60)
     print("  WHISPER + OLLAMA AI - Speech-to-Text with AI Features")
     print("=" * 60)
     
-    stt = WhisperSTT(model_size="base")
+    stt = WhisperSTT(model_size=args.model)
     
     while True:
         print("\n=== Main Menu ===")
@@ -339,5 +404,6 @@ def main():
             break
         else:
             print("Invalid choice. Try again.")
+
 if __name__ == "__main__":
     main()

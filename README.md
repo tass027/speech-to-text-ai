@@ -19,7 +19,7 @@
 
 ## Overview
 
-Speech-to-Text AI is a Python tool that converts audio files into text using the Whisper speech recognition model. It runs from the command line or from Python code, and saves each transcription as a text file.
+Speech-to-Text AI is a Python tool that converts audio files into text using the Whisper speech recognition model. It runs from the command line or from an interactive menu, and saves each transcription as a text file. A local AI model (Ollama) can then summarize it, translate it or answer questions about it.
 
 **Problem.** Lectures, meetings and interviews are long recordings that are hard to search, review or quote.
 
@@ -46,6 +46,7 @@ Speech-to-Text AI is a Python tool that converts audio files into text using the
 - Python 3.8 or higher
 - FFmpeg (audio processing)
 - 4 GB of RAM minimum (8 GB recommended for large files)
+- [Ollama](https://ollama.com) with the `llama3.2` model, only for the AI features (`ollama pull llama3.2`)
 
 ```bash
 # 1. Clone the repository
@@ -66,48 +67,54 @@ python test_whisper.py --help
 
 ## Usage
 
-### Basic transcription
+### Transcribe a file
 
 ```bash
-# Use the default test audio
-python test_whisper.py
-
-# Transcribe a specific file
+# Transcribe a file
 python test_whisper.py --file lecture.mp3
 
-# Choose the output directory
+# Choose the output folder
 python test_whisper.py --file meeting.wav --output transcripts/
-```
 
-### Advanced options
-
-```bash
-# Use a specific Whisper model (tiny, base, small, medium, large)
+# Use another Whisper model (tiny, base, small, medium, large)
 python test_whisper.py --file audio.mp3 --model medium
 
 # Translate to English
 python test_whisper.py --file spanish_audio.mp3 --translate
 
-# Enable timestamps
+# Write the time of each segment
 python test_whisper.py --file interview.mp3 --timestamps
 ```
 
-### Python API
+| Option | Description | Default |
+|---|---|---|
+| `--file` | Audio file to transcribe | Opens the menu |
+| `--output` | Folder for the text file | Current folder |
+| `--model` | Whisper model | `base` |
+| `--language` | Language of the audio (`en`, `fr`, `ar`...) | Detected |
+| `--translate` | Translate to English | Off |
+| `--timestamps` | Write the time of each segment | Off |
+
+### Interactive menu
+
+```bash
+python test_whisper.py
+```
+
+The menu records from the microphone, transcribes a file, or shows timestamps. After each transcription, the AI menu can:
+
+- summarize the text
+- write meeting notes (topics, decisions, action items)
+- translate to another language
+- answer questions about the transcription
+- extract the key points
+
+### From Python
 
 ```python
-from src.utils import transcribe_audio
+from test_whisper import transcribe_to_file
 
-# Simple transcription
-result = transcribe_audio("audio.mp3")
-print(result["text"])
-
-# With options
-result = transcribe_audio(
-    audio_path="audio.mp3",
-    model="medium",
-    language="en",
-    translate=False
-)
+path = transcribe_to_file("audio.mp3", output_dir="transcripts", model_size="medium", language="en")
 ```
 
 ## How it works
@@ -121,8 +128,8 @@ result = transcribe_audio(
 1. **Audio loading:** FFmpeg decodes the audio into a compatible format.
 2. **Model inference:** the Whisper model processes the audio in chunks.
 3. **Speech recognition:** deep learning converts the speech into text.
-4. **Post-processing:** formatting, punctuation and cleanup.
-5. **Output:** the result is saved as a `.txt` file with metadata.
+4. **Output:** the result is saved as a `.txt` file, with timestamps if you ask for them.
+5. **AI features (optional):** Ollama summarizes, translates or answers questions about the text, on your own computer.
 
 ## Whisper models
 
@@ -138,23 +145,10 @@ Bigger models are more accurate but slower. The speeds are approximate relative 
 
 ```
 speech-to-text-ai/
-├── test_whisper.py            # Main CLI script
-├── requirements.txt           # Dependencies
-├── test.mp3                   # Sample audio file
-├── src/
-│   ├── __init__.py
-│   ├── utils.py               # Core transcription functions
-│   ├── preprocessing.py       # Audio preprocessing
-│   └── postprocessing.py      # Text formatting and cleanup
-├── output/                    # Generated transcriptions
-├── examples/
-│   ├── sample_output.txt      # Example transcription
-│   ├── summary_sample.txt     # AI-generated summary
-│   └── translation_sample.txt # Translation example
-├── tests/
-│   └── test_transcription.py  # Unit tests
-├── assets/                    # README graphics
-├── LICENSE                    # MIT License
+├── test_whisper.py    # The whole tool: command line, menu, AI features
+├── requirements.txt   # Python dependencies
+├── assets/            # README graphics
+├── LICENSE            # MIT License
 └── README.md
 ```
 
@@ -162,9 +156,8 @@ speech-to-text-ai/
 
 **Coming soon**
 
-- [ ] Real-time microphone transcription
+- [ ] Live transcription while recording
 - [ ] Speaker diarization (who said what)
-- [ ] AI-powered summarization
 - [ ] Integration with the [Study with Bee](https://github.com/tass027/study-with-bee) app
 - [ ] Export to PDF, Word and SRT
 - [ ] Web interface (Flask or FastAPI)
@@ -193,10 +186,11 @@ Distributed under the MIT License. See the [LICENSE](LICENSE) file.
 
 ## Author
 
-**Tasnim Elmehrabi** · [GitHub](https://github.com/tass027) · [LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL) · [Issues](https://github.com/tass027/speech-to-text-ai/issues)
+**Tasnim Elmehrabi** · [GitHub](https://github.com/tass027) · [LinkedIn](https://www.linkedin.com/in/tasnim-elmehrabi/) · [Issues](https://github.com/tass027/speech-to-text-ai/issues)
 
 ## Acknowledgments
 
 - [OpenAI Whisper](https://github.com/openai/whisper) for the speech recognition model
 - [FFmpeg](https://ffmpeg.org/) for audio processing
+- [Ollama](https://ollama.com) for the local AI features
 - [PyTorch](https://pytorch.org/) for the deep learning framework
